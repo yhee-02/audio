@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12월 12일 소망 연말파티</title>
+<meta name="claude:search" content="‘12월 12일 소망 연말파티’용으로, 노래 가사에 나올 만한 단어 카드를 무작위로 뽑는 보드게임 도우미. 뽑기를 누르면 단어가 나타나고, 그 단어가 들어간 노래를 먼저 부르는 사람이 이긴다. 파란 배경의 카드 뽑기 화면. 가사 게임, 노래 맞히기, 랜덤 단어 뽑기.">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2f46d8;--on:#fff;--card:#fff;--ink:#17205c;--pop:#ffd23f;--pink:#ff6f91;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a4a;--card:#f1f2ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a4a;--card:#f1f2ff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--on);font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center;min-height:100vh}
+main{max-width:420px;margin:auto;padding:28px 20px;display:flex;flex-direction:column;gap:18px;align-items:center}
+h1{font-size:clamp(2.5rem,13vw,3.4rem);font-weight:400;line-height:1.2;color:var(--pop);text-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--ink);word-break:keep-all}
+h1 small{display:block;font-size:.55em;color:#fff;text-shadow:2px 2px 0 var(--ink);margin-bottom:4px}
+.rule{width:100%;background:var(--card);color:var(--ink);border:5px solid var(--pop);border-radius:22px;padding:14px 10px;font-size:clamp(1.45rem,7vw,1.9rem);line-height:1.4;word-break:keep-all}
+.card{width:min(100%,320px);aspect-ratio:4/5;border-radius:24px;display:grid;place-items:center;padding:24px;background:var(--pink);border:10px solid var(--card);color:var(--ink);box-shadow:10px 10px 0 var(--ink)}
+.card.open{background:var(--card)}
+.card span{font-size:8rem;line-height:1.15;word-break:keep-all}
+.card.flip{animation:flip .3s ease-out}
+@keyframes flip{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.card.flip{animation:none}}
+button{font:inherit;cursor:pointer;border:0}
+#draw{width:min(100%,320px);padding:18px;font-size:1.8rem;border-radius:99px;background:var(--pop);color:var(--ink);box-shadow:0 6px 0 var(--ink);touch-action:manipulation}
+#draw:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+#reset{background:none;color:var(--on);text-decoration:underline;font-size:1rem;padding:8px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+details{width:100%}
+summary{cursor:pointer;padding:8px}
+ul{list-style:none;padding:12px 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+li{background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px}
+</style>
+</head>
+<body>
+<main>
+  <h1><small>✨ 12월 12일 ✨</small>소망 연말파티</h1>
+  <p class="rule">단어가 들어간 노래를<br>먼저 부르면 승리! 🎤</p>
+  <div class="card" id="card" aria-live="polite"><span id="word">?</span></div>
+  <button id="draw">뽑기</button>
+  <p id="left"></p>
+  <button id="reset">처음부터 다시</button>
+  <details><summary>전체 단어 보기</summary><ul id="all"></ul></details>
+</main>
+<script>
+const WORDS=("생각,사람,사랑,I love you,힙합,이별,비,전화,당신,평생,아름다워,가끔,눈물,시간,연애,엄마,벚꽃,고백,이름,매일,마음,영원,행복,기억,소원,Baby,향기,꿈,데자부,미안,편지,노래,길,"+
+"첫사랑,짝사랑,설렘,그리움,추억,외로움,슬픔,기쁨,상처,아픔,위로,믿음,약속,거짓말,진심,후회,미련,질투,용기,희망,두근,보고 싶어,좋아해,사랑해,안녕,고마워,괜찮아,제발,잊지마,가지마,돌아와,기다려,웃음,미소,울지마,"+
+"하늘,바다,별,달,태양,햇살,바람,구름,눈,꽃,나무,파도,무지개,봄,여름,가을,겨울,우산,소나기,낙엽,첫눈,노을,새벽,아침,밤,우주,세상,장미,나비,은하수,"+
+"오늘,내일,어제,지금,다시,항상,언제나,아직,처음,마지막,순간,하루,생일,크리스마스,계절,청춘,미래,"+
+"눈빛,입술,손,가슴,심장,어깨,얼굴,목소리,숨,"+
+"친구,아빠,그대,너,우리,오빠,아이,어른,바보,천사,남자,여자,주인공,"+
+"집,거리,골목,학교,창문,버스,지하철,기차,커피,술,소주,사진,반지,선물,거울,시계,문자,영화,음악,춤,파티,여행,한강,서울,놀이터,"+
+"키스,결혼,만남,인연,운명,기적,마법,비밀,자유,인생,이야기,이유,시작,끝,예뻐,달콤,따뜻,하얀,파란,반짝,특별,안아줘,데이트,"+
+"Love,Tonight,Dream,Girl,Boy,Heart,Beautiful,Crazy,Goodbye,Smile,Star,Dance,Sorry,Happy,Forever").split(",");
+const $=id=>document.getElementById(id);
+let deck=[];
+function show(text,open){
+  const c=$("card"),w=$("word"),n=text.length;
+  w.textContent=text;
+  w.style.fontSize=n<=1?"8rem":n<=3?"4.8rem":n<=5?"3.4rem":"2.8rem";
+  c.classList.remove("flip");void c.offsetWidth;
+  c.classList.toggle("open",open);
+  if(open)c.classList.add("flip");
+}
+function status(){
+  $("left").textContent="남은 카드 "+deck.length+" / "+WORDS.length;
+  $("draw").textContent=deck.length?"뽑기":"다시 섞기";
+}
+function reset(){deck=[...WORDS];show("?",false);status()}
+$("draw").onclick=()=>{
+  if(!deck.length)return reset();
+  show(deck.splice(Math.floor(Math.random()*deck.length),1)[0],true);
+  status();
+};
+$("reset").onclick=reset;
+for(const t of WORDS){const li=document.createElement("li");li.textContent=t;$("all").append(li)}
+reset();
+</script>
+</body>
+</html>
